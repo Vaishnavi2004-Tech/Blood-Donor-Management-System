@@ -116,7 +116,7 @@ public class BloodRequirementMail extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
-            String selectedGroup = (String) jComboBox1.getSelectedItem();
+    String selectedGroup = (String) jComboBox1.getSelectedItem();
     String message = jTextArea1.getText();
 
     try {
@@ -124,20 +124,30 @@ public class BloodRequirementMail extends javax.swing.JFrame {
         Statement st = con.createStatement();
         ResultSet rs;
 
+        // 👉 If "All Donors" selected, fetch all donors
         if (selectedGroup.equals("All Donors")) {
-            rs = st.executeQuery("SELECT fullname, emailid FROM newdonor");
+            rs = st.executeQuery("SELECT donor_id, fullname, emailid FROM newdonor");
         } else {
-            rs = st.executeQuery("SELECT fullname, emailid FROM newdonor WHERE bloodgroup='" + selectedGroup + "'");
+            rs = st.executeQuery("SELECT donor_id, fullname, emailid FROM newdonor WHERE bloodgroup='" + selectedGroup + "'");
         }
 
+        boolean found = false;
         while (rs.next()) {
-            String fullname = rs.getString("fullname");
-            String email = rs.getString("emailid");
+            found = true;
+            int donorId = rs.getInt("donor_id");
+            String donorName = rs.getString("fullname");
+            String donorEmail = rs.getString("emailid");
 
-            MailSender.sendRequirementMail(email, fullname, message);
+            // ✅ Call MailSender for Requirement Mail
+            MailSender.sendRequirementMail(donorId, donorEmail, donorName, message);
         }
 
-        JOptionPane.showMessageDialog(null, "Alert sent successfully!");
+        if (found) {
+            JOptionPane.showMessageDialog(null, "Requirement alert sent successfully!");
+        } else {
+            JOptionPane.showMessageDialog(null, "No donors found for selected group!");
+        }
+
     } catch (Exception e) {
         JOptionPane.showMessageDialog(null, e);
     }

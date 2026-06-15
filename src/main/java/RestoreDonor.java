@@ -76,6 +76,7 @@ public void loadDeletedDonors() {
         jSeparator2 = new javax.swing.JSeparator();
         jButton1 = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
+        jButton3 = new javax.swing.JButton();
         jLabel2 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -114,7 +115,7 @@ public void loadDeletedDonors() {
                 jButton1ActionPerformed(evt);
             }
         });
-        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(187, 443, -1, -1));
+        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 440, -1, -1));
 
         jButton2.setFont(new java.awt.Font("Cambria", 1, 14)); // NOI18N
         jButton2.setForeground(new java.awt.Color(102, 0, 0));
@@ -125,7 +126,18 @@ public void loadDeletedDonors() {
                 jButton2ActionPerformed(evt);
             }
         });
-        getContentPane().add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(427, 443, -1, -1));
+        getContentPane().add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 440, -1, -1));
+
+        jButton3.setFont(new java.awt.Font("Cambria", 1, 14)); // NOI18N
+        jButton3.setForeground(new java.awt.Color(102, 0, 0));
+        jButton3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/delete_forever.png"))); // NOI18N
+        jButton3.setText("Delete Forever");
+        jButton3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton3ActionPerformed(evt);
+            }
+        });
+        getContentPane().add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 440, -1, -1));
 
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/beigeback.png"))); // NOI18N
         getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, -1));
@@ -135,7 +147,7 @@ public void loadDeletedDonors() {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
-        int row = jTable1.getSelectedRow();
+    int row = jTable1.getSelectedRow();
     if (row == -1) {
         JOptionPane.showMessageDialog(null, "Please select a donor to restore!");
         return;
@@ -152,14 +164,18 @@ public void loadDeletedDonors() {
             Connection con = ConnectionProvider.getCon();
             Statement st = con.createStatement();
 
-            // Move donor back to newdonor
-            st.executeUpdate("INSERT INTO newdonor SELECT * FROM deleted_donor WHERE donor_id='" + donor_id + "'");
-            st.executeUpdate("DELETE FROM deleted_donor WHERE donor_id='" + donor_id + "'");
+            // ✅ Check if donor_id already exists in newdonor
+            ResultSet rs = st.executeQuery("SELECT donor_id FROM newdonor WHERE donor_id='" + donor_id + "'");
+            if (rs.next()) {
+                JOptionPane.showMessageDialog(null, "Donor ID " + donor_id + " already exists in newdonor!");
+            } else {
+                // Safe to restore
+                st.executeUpdate("INSERT INTO newdonor SELECT * FROM deleted_donor WHERE donor_id='" + donor_id + "'");
+                st.executeUpdate("DELETE FROM deleted_donor WHERE donor_id='" + donor_id + "'");
+                JOptionPane.showMessageDialog(null, "Donor restored successfully!");
+            }
 
-            JOptionPane.showMessageDialog(null, "Donor restored successfully!");
-
-            // Refresh JTable
-            loadDeletedDonors();
+            loadDeletedDonors(); // refresh table
 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, e);
@@ -171,6 +187,40 @@ public void loadDeletedDonors() {
         // TODO add your handling code here:
         setVisible(false);
     }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+        // TODO add your handling code here:
+        int row = jTable1.getSelectedRow();
+    if (row == -1) {
+        JOptionPane.showMessageDialog(null, "Please select a donor to delete permanently!");
+        return;
+    }
+
+    String donor_id = jTable1.getValueAt(row, 0).toString();
+
+    int a = JOptionPane.showConfirmDialog(null, 
+        "Permanently delete donor ID " + donor_id + " ?", 
+        "Confirm Permanent Delete", JOptionPane.YES_NO_OPTION);
+
+    if (a == JOptionPane.YES_OPTION) {
+        try {
+            Connection con = ConnectionProvider.getCon();
+            Statement st = con.createStatement();
+
+            // Delete donor from deleted_donor
+            st.executeUpdate("DELETE FROM deleted_donor WHERE donor_id='" + donor_id + "'");
+
+            // Reset AUTO_INCREMENT if needed
+            st.executeUpdate("ALTER TABLE newdonor AUTO_INCREMENT=" + donor_id);
+
+            JOptionPane.showMessageDialog(null, "Donor permanently deleted!");
+            loadDeletedDonors(); // refresh table
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, e);
+        }
+    }
+    
+    }//GEN-LAST:event_jButton3ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -210,6 +260,7 @@ public void loadDeletedDonors() {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JScrollPane jScrollPane1;

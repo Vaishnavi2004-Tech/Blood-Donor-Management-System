@@ -163,31 +163,32 @@ private void updateMessage() {
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         // TODO add your handling code here:
-    java.util.Date selectedDate = jDateChooser1.getDate();
-    String time = jTextField1.getText();   // ✅ user entered time
-
-    // Build mail content using time field directly
-    String message = "Blood Donation Camp Alert!\n\n"
-            + "Join our camp on " + selectedDate + " at City Hall.\n"
-            + "Time: " + time + "\n"
-            + "Contact: +91 894090 5455\n\n"
-            + "We welcome all donors to participate.\n\n"
-            + "Regards,\nBlood Donor Management System";
+    String campMessage = jTextArea2.getText();   // message typed in TextArea
 
     try {
         Connection con = ConnectionProvider.getCon();
         Statement st = con.createStatement();
-        ResultSet rs = st.executeQuery("SELECT fullname, emailid FROM newdonor");
 
+        // 👉 Fetch all donors
+        ResultSet rs = st.executeQuery("SELECT donor_id, fullname, emailid FROM newdonor");
+
+        boolean found = false;
         while (rs.next()) {
-            String fullname = rs.getString("fullname");
-            String email = rs.getString("emailid");
+            found = true;
+            int donorId = rs.getInt("donor_id");
+            String donorName = rs.getString("fullname");
+            String donorEmail = rs.getString("emailid");
 
-            // ✅ Mail uses time from TextField
-            MailSender.sendRequirementMail(email, fullname, message);
+            // ✅ Call MailSender for Camp Alert
+            MailSender.sendRequirementMail(donorId, donorEmail, donorName, campMessage);
         }
 
-        JOptionPane.showMessageDialog(null, "Camp Alert sent successfully!");
+        if (found) {
+            JOptionPane.showMessageDialog(null, "Camp alert sent successfully to all donors!");
+        } else {
+            JOptionPane.showMessageDialog(null, "No donors found in database!");
+        }
+
     } catch (Exception e) {
         JOptionPane.showMessageDialog(null, e);
     }

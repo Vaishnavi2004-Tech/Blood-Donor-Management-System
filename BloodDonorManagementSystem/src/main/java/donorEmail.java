@@ -8,6 +8,6 @@
  *
  * @author acer
  */
-public class jTextFieldEmail {
+class donorEmail {
     
 }

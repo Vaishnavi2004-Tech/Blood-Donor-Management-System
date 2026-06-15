@@ -1,4 +1,8 @@
 
+import Project.ConnectionProvider;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import javax.swing.JOptionPane;
 
 /*
@@ -106,8 +110,25 @@ public class RegistrationMail extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
-        MailSender.sendRegistrationMail(donorEmail, donorName);
-        JOptionPane.showMessageDialog(null, "Confirmation mail sent to " + donorEmail);
+    try {
+        Connection con = ConnectionProvider.getCon();
+        Statement st = con.createStatement();
+
+        // 👉 Find donorId using donorEmail (since this frame already has donorName + donorEmail)
+        ResultSet rs = st.executeQuery("SELECT donor_id FROM newdonor WHERE emailid = '" + donorEmail + "'");
+        if (rs.next()) {
+            int donorId = rs.getInt("donor_id");
+
+            // ✅ Call MailSender for Registration Confirmation
+            MailSender.sendRegistrationMail(donorId, donorEmail, donorName);
+
+            JOptionPane.showMessageDialog(null, "Confirmation mail sent to " + donorEmail);
+        } else {
+            JOptionPane.showMessageDialog(null, "Donor not found in database!");
+        }
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null, e);
+    }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     /**

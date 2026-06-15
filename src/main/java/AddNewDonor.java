@@ -260,22 +260,29 @@ public class AddNewDonor extends javax.swing.JFrame {
         
         try{
             Connection con = ConnectionProvider.getCon();
-            PreparedStatement ps = con.prepareStatement(
-    "INSERT INTO newdonor(donor_id, fullname, gender, age, bloodgroup, mobilenumber, emailid, city, address, photo) VALUES (?,?,?,?,?,?,?,?,?,?)"
+PreparedStatement ps = con.prepareStatement(
+    "INSERT INTO newdonor(fullname, gender, age, bloodgroup, mobilenumber, emailid, city, address, photo) VALUES (?,?,?,?,?,?,?,?,?)",
+    Statement.RETURN_GENERATED_KEYS
 );
 
-            ps.setString(1, donor_id);
-            ps.setString(2, fullname);
-            ps.setString(3, gender);
-            ps.setString(4, age);
-            ps.setString(5, blood);
-            ps.setString(6, mobile);
-            ps.setString(7, email);
-            ps.setString(8, city);
-            ps.setString(9, address);
-            ps.setString(10, selectedPhotoPath);  
+            
+ps.setString(1, fullname);
+ps.setString(2, gender);
+ps.setString(3, age);
+ps.setString(4, blood);
+ps.setString(5, mobile);
+ps.setString(6, email);
+ps.setString(7, city);
+ps.setString(8, address);
+ps.setString(9, selectedPhotoPath);  
 
             ps.executeUpdate();
+            
+            ResultSet rs = ps.getGeneratedKeys();
+if (rs.next()) {
+    int donorId = rs.getInt(1);
+    jLabel14.setText(String.valueOf(donorId));
+}
             JOptionPane.showMessageDialog(null, "Successfully Registered");
             setVisible(false);
             new AddNewDonor().setVisible( true);

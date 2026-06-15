@@ -1,4 +1,10 @@
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.JOptionPane;
 
 /*
@@ -93,15 +99,36 @@ public class login extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
-        if(jTextField1.getText().equals("admin") && jPasswordField1.getText().equals("admin123"))
-        {
-            setVisible(false);
-            new home().setVisible(true);
+        String user = jTextField1.getText();
+        String pass = new String(jPasswordField1.getPassword());
+
+        try {
+            Connection con = Connectionprovider.getCon();
+            PreparedStatement ps = con.prepareStatement(
+                "SELECT * FROM admin_account WHERE username=? AND password=?"
+            );
+            ps.setString(1, user);
+            ps.setString(2, pass);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                // Only admin can login
+                new home().setVisible(true);
+            } else {
+                JOptionPane.showMessageDialog(null, "Invalid Admin Credentials!");
+            }
+
+            rs.close();
+            ps.close();
+            con.close();
+
+        } catch (SQLException ex) {
+            Logger.getLogger(login.class.getName()).log(Level.SEVERE, null, ex);
+            JOptionPane.showMessageDialog(null, "Database Error: " + ex.getMessage());
         }
-        else
-        {
-            JOptionPane.showMessageDialog(null, "Invalid username or Password");
-        }
+
+
     }//GEN-LAST:event_jButton1ActionPerformed
 
     /**
