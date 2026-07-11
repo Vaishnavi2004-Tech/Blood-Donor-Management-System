@@ -26,6 +26,7 @@ public class CampAlert extends javax.swing.JFrame {
      */
 public CampAlert() {
     initComponents();
+    setResizable(false);
     String time = jTextField1.getText();
     String message = jTextArea2.getText();
     jDateChooser1.setDate(new java.util.Date()); // default today
@@ -49,7 +50,7 @@ private void updateMessage() {
             + "We welcome all donors to participate.\n\n"
             + "Regards,\nBlood Donor Management System";
 
-    jTextArea2.setText(defaultMessage);  // ✅ only update text
+    jTextArea2.setText(defaultMessage);  // only update text
 }
 
 
@@ -79,7 +80,6 @@ private void updateMessage() {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setLocation(new java.awt.Point(340, 130));
-        setUndecorated(true);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel1.setFont(new java.awt.Font("Cambria", 1, 36)); // NOI18N
@@ -102,11 +102,11 @@ private void updateMessage() {
                 jTextField1ActionPerformed(evt);
             }
         });
-        getContentPane().add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(157, 96, 166, -1));
+        getContentPane().add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(157, 90, 166, 30));
 
         jDateChooser1.setForeground(new java.awt.Color(102, 0, 0));
         jDateChooser1.setFont(new java.awt.Font("Cambria", 1, 14)); // NOI18N
-        getContentPane().add(jDateChooser1, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 100, 131, 20));
+        getContentPane().add(jDateChooser1, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 90, 140, 30));
 
         jLabel4.setFont(new java.awt.Font("Cambria", 1, 14)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(102, 0, 0));
@@ -163,35 +163,44 @@ private void updateMessage() {
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         // TODO add your handling code here:
-    String campMessage = jTextArea2.getText();   // message typed in TextArea
+        String campMessage = jTextArea2.getText();   // message typed in TextArea
 
-    try {
-        Connection con = ConnectionProvider.getCon();
-        Statement st = con.createStatement();
+        try 
+        {
+            Connection con = ConnectionProvider.getCon();
+            Statement st = con.createStatement();
 
-        // 👉 Fetch all donors
-        ResultSet rs = st.executeQuery("SELECT donor_id, fullname, emailid FROM newdonor");
+            // Fetch all donors
+            ResultSet rs = st.executeQuery("SELECT donor_id, fullname, emailid, mobilenumber FROM newdonor");
 
-        boolean found = false;
-        while (rs.next()) {
-            found = true;
-            int donorId = rs.getInt("donor_id");
-            String donorName = rs.getString("fullname");
-            String donorEmail = rs.getString("emailid");
+            boolean found = false;
+            while (rs.next()) 
+            {
+                found = true;
+                int donorId = rs.getInt("donor_id");
+                String donorName = rs.getString("fullname");
+                String donorEmail = rs.getString("emailid");
+                String donorMobile = rs.getString("mobilenumber");
 
-            // ✅ Call MailSender for Camp Alert
-            MailSender.sendRequirementMail(donorId, donorEmail, donorName, campMessage);
+                // Call MailSender for Camp Alert
+                MailSender.sendCampAlertMail(donorId, donorEmail, donorName, campMessage);
+                SmsSender.sendCampAlertSms(donorId, donorMobile, donorName, campMessage);
+            }
+
+            if (found) 
+            {
+                JOptionPane.showMessageDialog(null, "Camp alert sent successfully to all donors!");
+            } 
+            else 
+            {
+                JOptionPane.showMessageDialog(null, "No donors found in database!");
+            }
+
+        } 
+        catch (Exception e) 
+        {
+            JOptionPane.showMessageDialog(null, e);
         }
-
-        if (found) {
-            JOptionPane.showMessageDialog(null, "Camp alert sent successfully to all donors!");
-        } else {
-            JOptionPane.showMessageDialog(null, "No donors found in database!");
-        }
-
-    } catch (Exception e) {
-        JOptionPane.showMessageDialog(null, e);
-    }
     }//GEN-LAST:event_jButton3ActionPerformed
 
     /**

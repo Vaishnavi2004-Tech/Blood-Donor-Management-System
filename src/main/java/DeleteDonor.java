@@ -1,6 +1,7 @@
 
 import Project.ConnectionProvider;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import javax.swing.ImageIcon;
@@ -23,6 +24,7 @@ public class DeleteDonor extends javax.swing.JFrame {
      */
     public DeleteDonor() {
         initComponents();
+        setResizable(false);
     }
 
     /**
@@ -68,7 +70,6 @@ public class DeleteDonor extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setLocation(new java.awt.Point(340, 130));
-        setUndecorated(true);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel1.setFont(new java.awt.Font("Cambria", 1, 36)); // NOI18N
@@ -227,39 +228,35 @@ public class DeleteDonor extends javax.swing.JFrame {
 
             if(rs.next())
             {
-                    jTextField2.setText(rs.getString("fullname"));
-                    jTextField3.setText(rs.getString("gender"));
-                    jTextField4.setText(String.valueOf(rs.getInt("age")));
-                    jTextField5.setText(rs.getString("bloodgroup"));
-                    jTextField6.setText(rs.getString("mobilenumber"));
-                    jTextField7.setText(rs.getString("emailid"));
-                    jTextField8.setText(rs.getString("city"));
-                    jTextArea2.setText(rs.getString("address"));
-                    jTextField1.setEditable(false); 
+                jTextField2.setText(rs.getString("fullname"));
+                jTextField3.setText(rs.getString("gender"));
+                jTextField4.setText(String.valueOf(rs.getInt("age")));
+                jTextField5.setText(rs.getString("bloodgroup"));
+                jTextField6.setText(rs.getString("mobilenumber"));
+                jTextField7.setText(rs.getString("emailid"));
+                jTextField8.setText(rs.getString("city"));
+                jTextArea2.setText(rs.getString("address"));
+                jTextField1.setEditable(false); 
                     
-                    String photoPath = rs.getString("photo");
-                    if (photoPath != null && !photoPath.isEmpty()) 
-                    {
-                        ImageIcon icon = new ImageIcon(
-                            new ImageIcon(photoPath).getImage().getScaledInstance(
-                                lbl_picture.getWidth(), 
-                                lbl_picture.getHeight(), java.awt.Image.SCALE_SMOOTH));
+                String photoPath = rs.getString("photo");
+                if (photoPath != null && !photoPath.isEmpty()) 
+                {
+                    ImageIcon icon = new ImageIcon(new ImageIcon(photoPath).getImage().getScaledInstance(lbl_picture.getWidth(), lbl_picture.getHeight(), java.awt.Image.SCALE_SMOOTH));
                         lbl_picture.setIcon(icon);
                     } 
                     else 
                     {
                         lbl_picture.setIcon(null);
                     }
-            }
-            else 
-            {
-                JOptionPane.showMessageDialog(null,"Donor ID does not Exist");
-            }
+                }
+                else 
+                {
+                    JOptionPane.showMessageDialog(null,"Donor ID does not Exist");
+                }
         }
         catch(Exception e)
         {
-            JOptionPane.showMessageDialog(null, e);
-            
+            JOptionPane.showMessageDialog(null, e);   
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -280,24 +277,67 @@ public class DeleteDonor extends javax.swing.JFrame {
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
-    String donor_id = jTextField1.getText();
-    int a = JOptionPane.showConfirmDialog(null, "Are you sure you want to Delete this Donor?", "Select", JOptionPane.YES_NO_OPTION);
-    if (a == JOptionPane.YES_OPTION) {
-        try {
-            Connection con = ConnectionProvider.getCon();
-            Statement st = con.createStatement();
+        String donor_id = jTextField1.getText();
+        int a = JOptionPane.showConfirmDialog(null, "Are you sure you want to Delete this Donor?", "Select", JOptionPane.YES_NO_OPTION);
+        if (a == JOptionPane.YES_OPTION) 
+        {
+            try 
+            {
+                Connection con = ConnectionProvider.getCon();
+                PreparedStatement checkPs = con.prepareStatement("SELECT donor_id FROM deleted_donor WHERE donor_id=?");
+                checkPs.setInt(1, Integer.parseInt(donor_id));
 
-            // Step 1: Copy donor into deleted_donor
-            st.executeUpdate("INSERT INTO deleted_donor SELECT * FROM newdonor WHERE donor_id='" + donor_id + "'");
+                ResultSet rs = checkPs.executeQuery();
 
-            // Step 2: Remove donor from newdonor
-            st.executeUpdate("DELETE FROM newdonor WHERE donor_id='" + donor_id + "'");
+                if (rs.next()) 
+                {
+                    JOptionPane.showMessageDialog(null,"This donor is already in Deleted Donor list!");
+                    return;
+                }
+                PreparedStatement ps = con.prepareStatement("INSERT INTO deleted_donor (donor_id, fullname, gender, age, bloodgroup, mobilenumber, emailid, city, address, photo) " +
+                        "SELECT donor_id, fullname, gender, age, bloodgroup, mobilenumber, emailid, city, address, photo " +
+                        "FROM newdonor WHERE donor_id=?");
 
-            JOptionPane.showMessageDialog(null, "Donor moved to Bin successfully!");
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, e);
+                ps.setInt(1, Integer.parseInt(donor_id));
+
+                int copied = ps.executeUpdate();
+
+                if (copied > 0) {
+
+                PreparedStatement ps2 = con.prepareStatement("DELETE FROM newdonor WHERE donor_id=?");
+                ps2.setInt(1, Integer.parseInt(donor_id));
+                ps2.executeUpdate();
+                ps2.close();
+
+                JOptionPane.showMessageDialog(null,"Donor moved to Bin successfully!");
+
+                } 
+                else 
+                {
+                    JOptionPane.showMessageDialog(null,"Donor not found.");
+                }
+
+                ps.close();
+                checkPs.close();
+                rs.close();
+                con.close();
+            
+                jTextField2.setText("");
+                jTextField3.setText("");
+                jTextField4.setText("");
+                jTextField5.setText("");
+                jTextField6.setText("");
+                jTextField7.setText("");
+                jTextField8.setText("");
+                jTextArea2.setText("");
+                lbl_picture.setIcon(null);
+                jTextField1.setEditable(true);
+            }
+            catch (Exception e) 
+            {
+                JOptionPane.showMessageDialog(null, e);
+            }
         }
-    }
     }//GEN-LAST:event_jButton2ActionPerformed
 
     /**

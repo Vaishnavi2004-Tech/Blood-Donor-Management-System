@@ -22,6 +22,7 @@ public class BloodRequirementMail extends javax.swing.JFrame {
      */
     public BloodRequirementMail() {
         initComponents();
+        setResizable(false);
     }
 
     /**
@@ -47,7 +48,6 @@ public class BloodRequirementMail extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setLocation(new java.awt.Point(340, 130));
-        setUndecorated(true);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel1.setFont(new java.awt.Font("Cambria", 1, 36)); // NOI18N
@@ -119,50 +119,65 @@ public class BloodRequirementMail extends javax.swing.JFrame {
     String selectedGroup = (String) jComboBox1.getSelectedItem();
     String message = jTextArea1.getText();
 
-    try {
+    try 
+    {
         Connection con = ConnectionProvider.getCon();
         Statement st = con.createStatement();
         ResultSet rs;
 
-        // 👉 If "All Donors" selected, fetch all donors
-        if (selectedGroup.equals("All Donors")) {
-            rs = st.executeQuery("SELECT donor_id, fullname, emailid FROM newdonor");
-        } else {
-            rs = st.executeQuery("SELECT donor_id, fullname, emailid FROM newdonor WHERE bloodgroup='" + selectedGroup + "'");
+        // If "All Donors" selected, fetch all donors
+        if (selectedGroup.equals("All Donors")) 
+        {
+            rs = st.executeQuery("SELECT donor_id, fullname, emailid, mobilenumber FROM newdonor");
+        } 
+        else 
+        {
+            rs = st.executeQuery("SELECT donor_id, fullname, emailid, mobilenumber FROM newdonor WHERE bloodgroup='" + selectedGroup + "'");
         }
 
         boolean found = false;
-        while (rs.next()) {
+        while (rs.next()) 
+        {
             found = true;
             int donorId = rs.getInt("donor_id");
             String donorName = rs.getString("fullname");
             String donorEmail = rs.getString("emailid");
+            String donorMobile = rs.getString("mobilenumber");
 
-            // ✅ Call MailSender for Requirement Mail
-            MailSender.sendRequirementMail(donorId, donorEmail, donorName, message);
+            
+            MailSender.sendBloodRequirementMail(donorId, donorEmail, donorName, message);
+            SmsSender.sendBloodRequirementSms(donorId, donorMobile, donorName, message);
         }
 
-        if (found) {
+        if (found) 
+        {
             JOptionPane.showMessageDialog(null, "Requirement alert sent successfully!");
-        } else {
+        } 
+        else 
+        {
             JOptionPane.showMessageDialog(null, "No donors found for selected group!");
         }
 
-    } catch (Exception e) {
+    } 
+    catch (Exception e) 
+    {
         JOptionPane.showMessageDialog(null, e);
     }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
         // TODO add your handling code here:
-            String selectedGroup = (String) jComboBox1.getSelectedItem();
+        String selectedGroup = (String) jComboBox1.getSelectedItem();
 
-    if (selectedGroup.equals("All Donors")) {
-        jTextArea1.setText("Urgent Requirement!\n\nWe need blood donors immediately. If you are available, please contact the blood bank.\n \nContact - +91 89409 05455\n\nThank you!");
-    } else {
-        jTextArea1.setText("Urgent Requirement!\n\nWe need donors with blood group " 
+        if (selectedGroup.equals("All Donors")) 
+        {
+            jTextArea1.setText("Urgent Requirement!\n\nWe need blood donors immediately. If you are available, please contact the blood bank.\n \nContact - +91 89409 05455\n\nThank you!");
+        } 
+        else 
+        {
+            jTextArea1.setText("Urgent Requirement!\n\nWe need donors with blood group " 
             + selectedGroup + ". If you are available, please contact the blood bank.\n\nContact - +91 89409 05455\n\nThank you!");
-    }
+        }
     }//GEN-LAST:event_jComboBox1ActionPerformed
 
     /**

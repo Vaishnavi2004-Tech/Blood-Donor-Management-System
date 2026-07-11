@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import javax.swing.JOptionPane;
+import net.proteanit.sql.DbUtils;
 
 /*
  * To change this license header, choose License Headers in Project Properties.
@@ -26,30 +27,46 @@ public class MailHistory extends javax.swing.JFrame {
     }
 
 private void loadMailHistory(String filter) {
-    try {
+    try 
+    {
         Connection con = ConnectionProvider.getCon();
-        String sql = "SELECT m.mail_id, n.fullname AS donor_name, n.emailid AS donor_email, "
-                   + "m.mail_type, m.subject, m.message, m.status, m.sent_date "
-                   + "FROM mail_history m JOIN newdonor n ON m.donor_id = n.donor_id";
+        String sql =
+        "SELECT m.mail_id, " +
+        "m.donor_id, " +
+        "n.fullname AS donor_name, " +
+        "n.emailid AS donor_email, " +
+        "m.mail_type, " +
+        "m.subject, " +
+        "m.message, " +
+        "m.status, " +
+        "m.sent_date " +
+        "FROM mail_history m " +
+        "JOIN newdonor n ON m.donor_id=n.donor_id";
 
-        // 👉 Apply filter only when not "All"
-        if (!filter.equals("All")) {
+        // Apply filter only when not "All"
+        if (!filter.equals("All")) 
+        {
             sql += " WHERE m.mail_type = ?";
         }
 
         PreparedStatement ps = con.prepareStatement(sql);
-        if (!filter.equals("All")) {
+        if (!filter.equals("All")) 
+        {
             ps.setString(1, filter);
         }
 
         ResultSet rs = ps.executeQuery();
-        jTable1.setModel(net.proteanit.sql.DbUtils.resultSetToTableModel(rs));
+
+        jTable1.setModel(DbUtils.resultSetToTableModel(rs));
+        jTable1.removeColumn(jTable1.getColumnModel().getColumn(0)); // Hide mail_id
         jTable1.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
 
         rs.close();
         ps.close();
         con.close();
-    } catch (Exception e) {
+    } 
+    catch (Exception e) 
+    {
         JOptionPane.showMessageDialog(this, "Error loading mail history: " + e.getMessage());
     }
 }
@@ -90,7 +107,6 @@ private void loadMailHistory(String filter) {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setLocation(new java.awt.Point(340, 130));
-        setUndecorated(true);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel1.setFont(new java.awt.Font("Cambria", 1, 36)); // NOI18N
@@ -203,8 +219,8 @@ private void loadMailHistory(String filter) {
 
     private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
         // TODO add your handling code here:
-    String selectedFilter = (String) jComboBox1.getSelectedItem();
-    loadMailHistory(selectedFilter); 
+        String selectedFilter = (String) jComboBox1.getSelectedItem();
+        loadMailHistory(selectedFilter); 
     }//GEN-LAST:event_jComboBox1ActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
@@ -220,68 +236,97 @@ private void loadMailHistory(String filter) {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
-        try {
-        String keyword = jTextField1.getText();
-        Connection con = ConnectionProvider.getCon();
-        Statement st = con.createStatement();
+        try 
+        {
+            String keyword = jTextField1.getText();
+            Connection con = ConnectionProvider.getCon();
 
-        String sql = "SELECT m.mail_id, n.fullname AS donor_name, n.emailid AS donor_email, "
-                   + "m.mail_type, m.subject, m.message, m.status, m.sent_date "
-                   + "FROM mail_history m JOIN newdonor n ON m.donor_id = n.donor_id "
-                   + "WHERE (m.subject LIKE '%" + keyword + "%' OR n.fullname LIKE '%" + keyword + "%')";
+            String sql = "SELECT m.mail_id, m.donor_id, n.fullname AS donor_name, n.emailid AS donor_email, "
+                        + "m.mail_type, m.subject, m.message, m.status, m.sent_date "
+                        + "FROM mail_history m JOIN newdonor n ON m.donor_id = n.donor_id "
+                        + "WHERE (m.subject LIKE ? OR n.fullname LIKE ? OR m.donor_id LIKE ?)";
 
-        ResultSet rs = st.executeQuery(sql);
-        jTable1.setModel(net.proteanit.sql.DbUtils.resultSetToTableModel(rs));
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setString(1, "%" + keyword + "%");
+            ps.setString(2, "%" + keyword + "%");
+            ps.setString(3, "%" + keyword + "%");
 
-        rs.close();
-        st.close();
-        con.close();
-    } catch (Exception e) {
-        JOptionPane.showMessageDialog(this, "Error searching: " + e.getMessage());
-    }
+            ResultSet rs = ps.executeQuery();
+            jTable1.setModel(net.proteanit.sql.DbUtils.resultSetToTableModel(rs));
+
+            //  Hide mail_id column (keep donor_id visible)
+            jTable1.removeColumn(jTable1.getColumnModel().getColumn(0));
+
+            rs.close();
+            ps.close();
+            con.close();
+        } 
+        catch (Exception e) 
+        {
+            JOptionPane.showMessageDialog(this, "Error searching: " + e.getMessage());
+        }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         // TODO add your handling code here:
-        try {
-        int selectedRow = jTable1.getSelectedRow();
-        if (selectedRow == -1) {
-            JOptionPane.showMessageDialog(this, "Please select a mail to delete.");
-            return;
-        }
+        try 
+        {
+            int selectedRow = jTable1.getSelectedRow();
+            if (selectedRow == -1) 
+            {
+                JOptionPane.showMessageDialog(this, "Please select a mail to delete.");
+                return;
+            }
 
-        int mailId = Integer.parseInt(jTable1.getValueAt(selectedRow, 0).toString());
 
-        int confirm = JOptionPane.showConfirmDialog(this,
-            "Are you sure you want to delete Mail ID: " + mailId + "?",
+            int mailId = Integer.parseInt(jTable1.getModel().getValueAt(selectedRow, 0).toString());
+            System.out.println("Selected Mail ID = " + mailId);
+
+            int confirm = JOptionPane.showConfirmDialog(this,
+            "Are you sure you want to delete This Mail ? : " + mailId + "?",
             "Confirm Delete", JOptionPane.YES_NO_OPTION);
 
-        if (confirm == JOptionPane.YES_OPTION) {
-            Connection con = ConnectionProvider.getCon();
+            if (confirm == JOptionPane.YES_OPTION) 
+            {
+                Connection con = ConnectionProvider.getCon();
 
-            // 👉 Move to deleted_mail
-            PreparedStatement copyPs = con.prepareStatement(
+                // Copy selected mail to deleted_mail
+                PreparedStatement copyPs = con.prepareStatement(
                 "INSERT INTO deleted_mail (donor_id, mail_type, subject, message, status, sent_date) "
-              + "SELECT donor_id, mail_type, subject, message, status, sent_date FROM mail_history WHERE mail_id=?"
-            );
-            copyPs.setInt(1, mailId);
-            copyPs.executeUpdate();
-            copyPs.close();
+                + "SELECT donor_id, mail_type, subject, message, status, sent_date "
+                + "FROM mail_history WHERE mail_id=?"
+                );
 
-            // 👉 Delete from mail_history
-            PreparedStatement deletePs = con.prepareStatement("DELETE FROM mail_history WHERE mail_id=?");
-            deletePs.setInt(1, mailId);
-            deletePs.executeUpdate();
-            deletePs.close();
+                copyPs.setInt(1, mailId);
 
-            con.close();
+                int copied = copyPs.executeUpdate();
+                System.out.println("Copied Rows = " + copied);
 
-            JOptionPane.showMessageDialog(this, "Mail moved to Deleted Mail table!");
-            loadMailHistory("All");
+                copyPs.close();
+
+                // Delete selected mail from mail_history
+                PreparedStatement deletePs = con.prepareStatement(
+                "DELETE FROM mail_history WHERE mail_id=?"
+                );
+
+                deletePs.setInt(1, mailId);
+
+                int deletedRows = deletePs.executeUpdate();
+                System.out.println("Deleted Rows = " + deletedRows);
+
+                deletePs.close();
+
+                con.close();
+
+                JOptionPane.showMessageDialog(this, "Mail moved to Deleted Mail table!");
+
+                loadMailHistory("All");
+            }
+        } 
+        catch (Exception e) 
+        {
+            JOptionPane.showMessageDialog(this, "Error deleting mail: " + e.getMessage());
         }
-    } catch (Exception e) {
-        JOptionPane.showMessageDialog(this, "Error deleting mail: " + e.getMessage());
-    }
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
@@ -295,7 +340,7 @@ private void loadMailHistory(String filter) {
           + "FROM mail_history m JOIN newdonor n ON m.donor_id = n.donor_id"
         );
 
-        String filename = "C:/Users/acer/OneDrive/Desktop/bdms/History/MailHistory_" 
+        String filename = "C:/Users/acer/OneDrive/Desktop/bdms/History/Mail/MailHistory_" 
                           + System.currentTimeMillis() + ".pdf";
 
         com.itextpdf.text.Document document = new com.itextpdf.text.Document();
@@ -342,7 +387,8 @@ private void loadMailHistory(String filter) {
         con.close();
 
         JOptionPane.showMessageDialog(this, "PDF downloaded successfully!\nSaved at: " + filename);
-    } catch (Exception e) {
+    } 
+    catch (Exception e) {
         JOptionPane.showMessageDialog(this, "Error exporting PDF: " + e.getMessage());
     }
     }//GEN-LAST:event_jButton4ActionPerformed

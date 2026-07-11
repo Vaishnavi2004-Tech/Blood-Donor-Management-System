@@ -1,6 +1,7 @@
 
 import Project.ConnectionProvider;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import javax.swing.JOptionPane;
@@ -22,7 +23,8 @@ public class RegistrationMail extends javax.swing.JFrame {
      * Creates new form RegistrationMail
      */
     public RegistrationMail(String donorName, String donorEmail) {
-        initComponents();   // NetBeans auto-generated UI setup
+        initComponents();
+        setResizable(false);
         this.donorName = donorName;
         this.donorEmail = donorEmail;
         jTextArea1.setText("Dear Donor,\n\nThank you for registering as a blood donor. Your support can save lives.\n\nRegards,\nBlood Donor Management System");
@@ -52,7 +54,6 @@ public class RegistrationMail extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setLocation(new java.awt.Point(340, 130));
-        setUndecorated(true);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel1.setFont(new java.awt.Font("Cambria", 1, 36)); // NOI18N
@@ -112,20 +113,41 @@ public class RegistrationMail extends javax.swing.JFrame {
         // TODO add your handling code here:
     try {
         Connection con = ConnectionProvider.getCon();
-        Statement st = con.createStatement();
 
-        // 👉 Find donorId using donorEmail (since this frame already has donorName + donorEmail)
-        ResultSet rs = st.executeQuery("SELECT donor_id FROM newdonor WHERE emailid = '" + donorEmail + "'");
+        // Fetch donor details from newdonor table using donorEmail
+        PreparedStatement ps = con.prepareStatement(
+            "SELECT donor_id, fullname, emailid, mobilenumber FROM newdonor WHERE emailid=?"
+        );
+        ps.setString(1, donorEmail);
+        ResultSet rs = ps.executeQuery();
+
         if (rs.next()) {
             int donorId = rs.getInt("donor_id");
+            String donorNameDb = rs.getString("fullname");
+            String donorEmailDb = rs.getString("emailid");
+            String donorMobile = rs.getString("mobilenumber");
 
-            // ✅ Call MailSender for Registration Confirmation
-            MailSender.sendRegistrationMail(donorId, donorEmail, donorName);
+            // ✅ Always use donorId from DB row
+            MailSender.sendRegistrationMail(donorId, donorEmailDb, donorNameDb);
 
-            JOptionPane.showMessageDialog(null, "Confirmation mail sent to " + donorEmail);
+            // ✅ Normalize mobile number before sending SMS
+            if (!donorMobile.matches("\\d{10}")) {
+                JOptionPane.showMessageDialog(null, "Invalid Mobile Number! Must be exactly 10 digits.");
+                return;
+            }
+            donorMobile = "91" + donorMobile;
+
+            SmsSender.sendRegistrationSms(donorId, donorMobile, donorNameDb);
+
+            JOptionPane.showMessageDialog(null, 
+                "Confirmation mail & SMS logged for donor " + donorNameDb);
         } else {
             JOptionPane.showMessageDialog(null, "Donor not found in database!");
         }
+
+        rs.close();
+        ps.close();
+        con.close();
     } catch (Exception e) {
         JOptionPane.showMessageDialog(null, e);
     }

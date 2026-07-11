@@ -26,6 +26,7 @@ public class ViewDonors extends javax.swing.JFrame {
      */
 public ViewDonors() {
     initComponents();
+    setResizable(false);
 }
 
     /**
@@ -49,7 +50,6 @@ public ViewDonors() {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setLocation(new java.awt.Point(340, 130));
-        setUndecorated(true);
         addComponentListener(new java.awt.event.ComponentAdapter() {
             public void componentShown(java.awt.event.ComponentEvent evt) {
                 formComponentShown(evt);

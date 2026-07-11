@@ -23,6 +23,7 @@ public class RestoreDonor extends javax.swing.JFrame {
      */
 public RestoreDonor() {
     initComponents();
+    setResizable(false);
 
     // Set proper column headers
     jTable1.setModel(new javax.swing.table.DefaultTableModel(
@@ -81,7 +82,6 @@ public void loadDeletedDonors() {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setLocation(new java.awt.Point(340, 130));
-        setUndecorated(true);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel1.setFont(new java.awt.Font("Cambria", 1, 36)); // NOI18N
@@ -170,9 +170,17 @@ public void loadDeletedDonors() {
                 JOptionPane.showMessageDialog(null, "Donor ID " + donor_id + " already exists in newdonor!");
             } else {
                 // Safe to restore
-                st.executeUpdate("INSERT INTO newdonor SELECT * FROM deleted_donor WHERE donor_id='" + donor_id + "'");
-                st.executeUpdate("DELETE FROM deleted_donor WHERE donor_id='" + donor_id + "'");
-                JOptionPane.showMessageDialog(null, "Donor restored successfully!");
+                st.executeUpdate(
+    "INSERT INTO newdonor (donor_id, fullname, gender, age, bloodgroup, mobilenumber, emailid, city, address, photo) " +
+    "SELECT donor_id, fullname, gender, age, bloodgroup, mobilenumber, emailid, city, address, photo " +
+    "FROM deleted_donor WHERE donor_id='" + donor_id + "'"
+);
+
+st.executeUpdate(
+    "DELETE FROM deleted_donor WHERE donor_id='" + donor_id + "'"
+);
+
+JOptionPane.showMessageDialog(null, "Donor restored successfully!");
             }
 
             loadDeletedDonors(); // refresh table
@@ -208,10 +216,13 @@ public void loadDeletedDonors() {
             Statement st = con.createStatement();
 
             // Delete donor from deleted_donor
-            st.executeUpdate("DELETE FROM deleted_donor WHERE donor_id='" + donor_id + "'");
+            st.executeUpdate(
+  "INSERT INTO permanent_deleted_donor (donor_id, fullname, gender, age, bloodgroup, mobilenumber, emailid, city, address, photo, deleted_date) " +
+  "SELECT donor_id, fullname, gender, age, bloodgroup, mobilenumber, emailid, city, address, photo, NOW() " +
+  "FROM deleted_donor WHERE donor_id=" + donor_id
+);
+            st.executeUpdate("DELETE FROM deleted_donor WHERE donor_id=" + donor_id);
 
-            // Reset AUTO_INCREMENT if needed
-            st.executeUpdate("ALTER TABLE newdonor AUTO_INCREMENT=" + donor_id);
 
             JOptionPane.showMessageDialog(null, "Donor permanently deleted!");
             loadDeletedDonors(); // refresh table

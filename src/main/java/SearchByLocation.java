@@ -24,7 +24,22 @@ public class SearchByLocation extends javax.swing.JFrame {
      */
     public SearchByLocation() {
         initComponents();
+        loadAllDonors();
+        setResizable(false);
     }
+    
+    private void loadAllDonors() {
+    try {
+        Connection con = ConnectionProvider.getCon();
+        Statement st = con.createStatement();
+        ResultSet rs = st.executeQuery("SELECT * FROM newdonor");
+
+        jTable1.setAutoResizeMode(jTable1.AUTO_RESIZE_OFF);
+        jTable1.setModel(DbUtils.resultSetToTableModel(rs));
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null, e);
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -45,11 +60,12 @@ public class SearchByLocation extends javax.swing.JFrame {
         jSeparator3 = new javax.swing.JSeparator();
         jButton1 = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
+        jButton3 = new javax.swing.JButton();
+        jButton4 = new javax.swing.JButton();
         jLabel3 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setLocation(new java.awt.Point(340, 130));
-        setUndecorated(true);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel1.setFont(new java.awt.Font("Cambria", 1, 36)); // NOI18N
@@ -89,6 +105,7 @@ public class SearchByLocation extends javax.swing.JFrame {
         getContentPane().add(jSeparator3, new org.netbeans.lib.awtextra.AbsoluteConstraints(21, 420, 648, 10));
 
         jButton1.setFont(new java.awt.Font("Cambria", 1, 14)); // NOI18N
+        jButton1.setForeground(new java.awt.Color(102, 0, 0));
         jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/print.png"))); // NOI18N
         jButton1.setText("Print");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
@@ -96,9 +113,10 @@ public class SearchByLocation extends javax.swing.JFrame {
                 jButton1ActionPerformed(evt);
             }
         });
-        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(144, 448, -1, -1));
+        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 440, -1, -1));
 
         jButton2.setFont(new java.awt.Font("Cambria", 1, 14)); // NOI18N
+        jButton2.setForeground(new java.awt.Color(102, 0, 0));
         jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/close_home.png"))); // NOI18N
         jButton2.setText("Close");
         jButton2.addActionListener(new java.awt.event.ActionListener() {
@@ -106,7 +124,29 @@ public class SearchByLocation extends javax.swing.JFrame {
                 jButton2ActionPerformed(evt);
             }
         });
-        getContentPane().add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(459, 448, -1, -1));
+        getContentPane().add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 440, -1, -1));
+
+        jButton3.setFont(new java.awt.Font("Cambria", 1, 14)); // NOI18N
+        jButton3.setForeground(new java.awt.Color(102, 0, 0));
+        jButton3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/refresh_home.png"))); // NOI18N
+        jButton3.setText("Refresh");
+        jButton3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton3ActionPerformed(evt);
+            }
+        });
+        getContentPane().add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 440, -1, -1));
+
+        jButton4.setFont(new java.awt.Font("Cambria", 1, 14)); // NOI18N
+        jButton4.setForeground(new java.awt.Color(102, 0, 0));
+        jButton4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/downloadpdf.png"))); // NOI18N
+        jButton4.setText("Download");
+        jButton4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton4ActionPerformed(evt);
+            }
+        });
+        getContentPane().add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(380, 440, -1, -1));
 
         jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/beigeback.png"))); // NOI18N
         getContentPane().add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, -1));
@@ -121,14 +161,11 @@ public class SearchByLocation extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
-            try
-            {
-                jTable1=print(JTable.PrintMode.NORMAL);
-            }
-            catch(Exception e)
-            {
-                JOptionPane.showMessageDialog(null, e);
-            } 
+            try {
+        jTable1.print(JTable.PrintMode.NORMAL);   
+    } catch(Exception e) {
+        JOptionPane.showMessageDialog(null, e);
+    } 
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jTextField1KeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jTextField1KeyReleased
@@ -145,6 +182,73 @@ public class SearchByLocation extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, e);
         }
     }//GEN-LAST:event_jTextField1KeyReleased
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+        // TODO add your handling code here:
+        
+        try {
+        // Get location text from input field
+        String location = jTextField1.getText();
+        if(location == null || location.trim().isEmpty()){
+            location = "All_Locations";
+        }
+
+        // ✅ Unique filename with location
+        String filename = "C:\\Users\\acer\\OneDrive\\Desktop\\bdms\\Search_Location\\DonorDetails_" 
+                          + location + "_" + System.currentTimeMillis() + ".pdf";
+
+        // 👉 Landscape orientation for better table fit
+        com.itextpdf.text.Document document = new com.itextpdf.text.Document(com.itextpdf.text.PageSize.A4.rotate());
+        com.itextpdf.text.pdf.PdfWriter.getInstance(document, new java.io.FileOutputStream(filename));
+        document.open();
+
+        // Header with location
+        com.itextpdf.text.Font titleFont = new com.itextpdf.text.Font(
+            com.itextpdf.text.Font.FontFamily.TIMES_ROMAN, 18,
+            com.itextpdf.text.Font.BOLD, new com.itextpdf.text.BaseColor(102, 0, 0));
+        com.itextpdf.text.Paragraph title = new com.itextpdf.text.Paragraph(
+            "Blood Donor Management System\n\nResults by searching Location: " 
+            + location + "\n\n", titleFont);
+        title.setAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+        document.add(title);
+
+        // Table from jTable
+        com.itextpdf.text.pdf.PdfPTable pdfTable = new com.itextpdf.text.pdf.PdfPTable(jTable1.getColumnCount());
+        pdfTable.setWidthPercentage(100); // use full width of page
+
+        // add headers
+        for (int i = 0; i < jTable1.getColumnCount(); i++) {
+            pdfTable.addCell(jTable1.getColumnName(i));
+        }
+        // add rows
+        for (int rows = 0; rows < jTable1.getRowCount(); rows++) {
+            for (int cols = 0; cols < jTable1.getColumnCount(); cols++) {
+                Object value = jTable1.getValueAt(rows, cols);
+                pdfTable.addCell(value != null ? value.toString() : "");
+            }
+        }
+        document.add(pdfTable);
+
+        // Footer
+        com.itextpdf.text.Paragraph footer = new com.itextpdf.text.Paragraph(
+            "\nGenerated on: " + new java.util.Date(),
+            new com.itextpdf.text.Font(com.itextpdf.text.Font.FontFamily.TIMES_ROMAN, 10, com.itextpdf.text.Font.ITALIC));
+        footer.setAlignment(com.itextpdf.text.Element.ALIGN_RIGHT);
+        document.add(footer);
+
+        document.close();
+
+        JOptionPane.showMessageDialog(null, "PDF downloaded successfully!\nSaved at: " + filename);
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null, e);
+    }
+    }//GEN-LAST:event_jButton4ActionPerformed
+
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+        // TODO add your handling code here:
+        setVisible(false);
+        new SearchByLocation().setVisible(true);
+    }//GEN-LAST:event_jButton3ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -184,6 +288,8 @@ public class SearchByLocation extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
+    private javax.swing.JButton jButton4;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

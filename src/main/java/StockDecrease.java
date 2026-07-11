@@ -23,6 +23,7 @@ public class StockDecrease extends javax.swing.JFrame {
      */
     public StockDecrease() {
         initComponents();
+        setResizable(false);
     }
 
     /**
@@ -51,7 +52,6 @@ public class StockDecrease extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setLocation(new java.awt.Point(340, 130));
-        setUndecorated(true);
         addComponentListener(new java.awt.event.ComponentAdapter() {
             public void componentShown(java.awt.event.ComponentEvent evt) {
                 formComponentShown(evt);

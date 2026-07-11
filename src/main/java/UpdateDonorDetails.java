@@ -29,7 +29,46 @@ public class UpdateDonorDetails extends javax.swing.JFrame {
      */
     public UpdateDonorDetails() {
         initComponents();
+        setResizable(false);
+        
+        jTextField1.addKeyListener(new java.awt.event.KeyAdapter() {
+        @Override
+        public void keyTyped(java.awt.event.KeyEvent evt) {
+            char c = evt.getKeyChar();
+
+        // Allow only digits
+            if (!Character.isDigit(c)) 
+            {
+                evt.consume(); // block letters & special chars
+            }
+        }
+        }); 
+        jTextField4.addKeyListener(new java.awt.event.KeyAdapter() {
+        @Override
+        public void keyTyped(java.awt.event.KeyEvent evt) {
+            if (!Character.isDigit(evt.getKeyChar())) 
+            {
+            evt.consume(); // block non-digits
+            }
+        }
+        }); 
+        
+        jTextField5.addKeyListener(new java.awt.event.KeyAdapter() {
+        @Override
+        public void keyTyped(java.awt.event.KeyEvent evt) {
+            if (!Character.isDigit(evt.getKeyChar())) 
+            {
+                evt.consume(); // block letters/special chars
+            }
+            if (jTextField5.getText().length() >= 10) 
+            {
+            evt.consume(); // block extra digits
+            }
+        }
+        });
+        
     }
+    
     String selectedPhotoPath;
     String oldPhotoPath; 
     /**
@@ -78,7 +117,6 @@ public class UpdateDonorDetails extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setLocation(new java.awt.Point(340, 130));
-        setUndecorated(true);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel1.setFont(new java.awt.Font("Cambria", 1, 36)); // NOI18N
@@ -171,6 +209,11 @@ public class UpdateDonorDetails extends javax.swing.JFrame {
         getContentPane().add(jComboBox1, new org.netbeans.lib.awtextra.AbsoluteConstraints(149, 185, 228, -1));
 
         jTextField4.setFont(new java.awt.Font("Cambria", 1, 14)); // NOI18N
+        jTextField4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField4ActionPerformed(evt);
+            }
+        });
         getContentPane().add(jTextField4, new org.netbeans.lib.awtextra.AbsoluteConstraints(149, 227, 228, -1));
 
         jComboBox2.setFont(new java.awt.Font("Cambria", 1, 14)); // NOI18N
@@ -178,9 +221,19 @@ public class UpdateDonorDetails extends javax.swing.JFrame {
         getContentPane().add(jComboBox2, new org.netbeans.lib.awtextra.AbsoluteConstraints(149, 269, 228, -1));
 
         jTextField5.setFont(new java.awt.Font("Cambria", 1, 14)); // NOI18N
+        jTextField5.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField5ActionPerformed(evt);
+            }
+        });
         getContentPane().add(jTextField5, new org.netbeans.lib.awtextra.AbsoluteConstraints(149, 311, 228, -1));
 
         jTextField6.setFont(new java.awt.Font("Cambria", 1, 14)); // NOI18N
+        jTextField6.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField6ActionPerformed(evt);
+            }
+        });
         getContentPane().add(jTextField6, new org.netbeans.lib.awtextra.AbsoluteConstraints(149, 353, 228, -1));
 
         jTextField7.setFont(new java.awt.Font("Cambria", 1, 14)); // NOI18N
@@ -254,79 +307,131 @@ public class UpdateDonorDetails extends javax.swing.JFrame {
 
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
         // TODO add your handling code here:
+        String donorIdText = jTextField1.getText();
+
+        if (!donorIdText.matches("\\d+")) 
+        {
+            JOptionPane.showMessageDialog(null, "Invalid Donor ID! Only digits allowed.");
+            return; // stop search
+        }
+
+        int donorId = Integer.parseInt(donorIdText);
     }//GEN-LAST:event_jTextField1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
         JFileChooser fileChooser = new JFileChooser();
-    if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-        selectedPhotoPath = fileChooser.getSelectedFile().getAbsolutePath();
+        if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) 
+        {
+            selectedPhotoPath = fileChooser.getSelectedFile().getAbsolutePath();
 
-        // Show preview in lbl_picture
-        ImageIcon icon = new ImageIcon(new ImageIcon(selectedPhotoPath).getImage()
-                .getScaledInstance(lbl_picture.getWidth(),
-                                   lbl_picture.getHeight(),
-                                   Image.SCALE_SMOOTH));
-        lbl_picture.setIcon(icon);
-    }
+            // Show preview in lbl_picture
+            ImageIcon icon = new ImageIcon(new ImageIcon(selectedPhotoPath).getImage().getScaledInstance(lbl_picture.getWidth(),lbl_picture.getHeight(),Image.SCALE_SMOOTH));
+            lbl_picture.setIcon(icon);
+        }
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
-        // TODO add your handling code here:
+        // TODO add your handlaing code here:
     }//GEN-LAST:event_jComboBox1ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         // TODO add your handling code here:
-    String donor_id = jTextField1.getText();
-    String fullname = jTextField2.getText();
-    String gender   = (String) jComboBox1.getSelectedItem();
-    String age      = jTextField4.getText();
-    String blood    = (String) jComboBox2.getSelectedItem();
-    String mobile   = jTextField5.getText();
-    String email    = jTextField6.getText();
-    String city     = jTextField7.getText();
-    String address  = jTextArea2.getText();
+        String donor_id = jTextField1.getText();
+        String fullname = jTextField2.getText();
+        String gender   = (String) jComboBox1.getSelectedItem();
+        String ageText  = jTextField4.getText();
+        String blood    = (String) jComboBox2.getSelectedItem();
+        String mobile   = jTextField5.getText();
+        String email    = jTextField6.getText();
+        String city     = jTextField7.getText();
+        String address  = jTextArea2.getText();
 
-    // keep old photo if no new one selected
-    String photo;
-    if (selectedPhotoPath == null || selectedPhotoPath.isEmpty()) 
-    {    
-        photo = oldPhotoPath;   // use existing photo path
-    } 
-    else 
-    {
-        photo = selectedPhotoPath;  // use new photo
-    }
-
-    try {
-        Connection con = ConnectionProvider.getCon();
-        PreparedStatement ps = con.prepareStatement(
-            "UPDATE newdonor SET fullname=?, gender=?, age=?, bloodgroup=?, mobilenumber=?, emailid=?, city=?, address=?, photo=? WHERE donor_id=?"
-        );
-
-        ps.setString(1, fullname);
-        ps.setString(2, gender);
-        ps.setString(3, age);
-        ps.setString(4, blood);
-        ps.setString(5, mobile);
-        ps.setString(6, email);
-        ps.setString(7, city);
-        ps.setString(8, address);
-        ps.setString(9, photo);
-        ps.setString(10, donor_id);
-
-        int rowsAffected = ps.executeUpdate();
-        if (rowsAffected > 0) {
-            JOptionPane.showMessageDialog(null, "Successfully Updated");
-        } else {
-            JOptionPane.showMessageDialog(null, "Update failed. Check donor_id.");
+        // ✅ Validation checks
+        if (fullname.isEmpty() || !fullname.matches("[a-zA-Z\\s]+")) 
+        {
+            JOptionPane.showMessageDialog(null, "Invalid Name! Only letters allowed and cannot be empty.");
+            return;
         }
 
-    } catch(Exception e) {
-        JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
-    }
-        
-        
+        if (ageText.isEmpty()) 
+        {
+            JOptionPane.showMessageDialog(null, "Age is required!");
+            return;
+        }
+        int age = Integer.parseInt(ageText);
+        if (age < 18 || age > 65) 
+        {
+            JOptionPane.showMessageDialog(null, "Invalid age. Must be between 18 and 65.");
+            return;
+        }
+
+        if (!mobile.matches("\\d{10}")) 
+        {
+            JOptionPane.showMessageDialog(null, "Invalid Mobile Number! Must be exactly 10 digits.");
+            return;
+        }
+
+        if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) 
+        {
+            JOptionPane.showMessageDialog(null, "Invalid Email ID!");
+            return;
+        }
+
+        if (city.isEmpty()) 
+        {
+            JOptionPane.showMessageDialog(null, "City cannot be empty!");
+            return;
+        }
+
+        if (address.isEmpty()) 
+        {
+            JOptionPane.showMessageDialog(null, "Address cannot be empty!");
+            return;
+        }
+
+        // ✅ Keep old photo if no new one selected
+        String photo;
+        if (selectedPhotoPath == null || selectedPhotoPath.isEmpty()) 
+        {
+            photo = oldPhotoPath;
+        } 
+        else 
+        {
+            photo = selectedPhotoPath;
+        }
+
+        try 
+        {
+            Connection con = ConnectionProvider.getCon();
+            PreparedStatement ps = con.prepareStatement("UPDATE newdonor SET fullname=?, gender=?, age=?, bloodgroup=?, mobilenumber=?, emailid=?, city=?, address=?, photo=? WHERE donor_id=?");
+
+            ps.setString(1, fullname);
+            ps.setString(2, gender);
+            ps.setInt(3, age);
+            ps.setString(4, blood);
+            ps.setString(5, mobile);
+            ps.setString(6, email);
+            ps.setString(7, city);
+            ps.setString(8, address);
+            ps.setString(9, photo);
+            ps.setInt(10, Integer.parseInt(donor_id));
+
+            int rowsAffected = ps.executeUpdate();
+            if (rowsAffected > 0) 
+            {
+                JOptionPane.showMessageDialog(null, "Donor details updated successfully!");
+            } 
+            else 
+            {
+                JOptionPane.showMessageDialog(null, "Update failed. Check donor ID.");
+            }
+
+        } 
+        catch (Exception e) 
+        {
+            JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
+        }
         
     }//GEN-LAST:event_jButton3ActionPerformed
 
@@ -385,6 +490,39 @@ public class UpdateDonorDetails extends javax.swing.JFrame {
     private void jButton3AncestorAdded(javax.swing.event.AncestorEvent evt) {//GEN-FIRST:event_jButton3AncestorAdded
         // TODO add your handling code here:
     }//GEN-LAST:event_jButton3AncestorAdded
+
+    private void jTextField4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField4ActionPerformed
+        // TODO add your handling code here:
+        String ageText = jTextField4.getText();
+if (!ageText.isEmpty()) {
+    int age = Integer.parseInt(ageText);
+            if (age >= 18 && age <= 65) {
+        //valid Age 
+    }
+    else{
+        JOptionPane.showMessageDialog(null, "Invalid age. Age must be Above 18 and Below 65");
+        return;
+    }
+}
+    }//GEN-LAST:event_jTextField4ActionPerformed
+
+    private void jTextField5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField5ActionPerformed
+        // TODO add your handling code here:
+        String mobile = jTextField5.getText();
+if (!mobile.matches("\\d{10}")) {
+    JOptionPane.showMessageDialog(null, "Invalid Mobile Number! Must be exactly 10 digits.");
+    return;
+}
+    }//GEN-LAST:event_jTextField5ActionPerformed
+
+    private void jTextField6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField6ActionPerformed
+        // TODO add your handling code here:
+        String email = jTextField6.getText();
+if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+    JOptionPane.showMessageDialog(null, "Invalid Email ID!");
+    return;
+}
+    }//GEN-LAST:event_jTextField6ActionPerformed
 
     /**
      * @param args the command line arguments
