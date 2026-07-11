@@ -1,1 +1,14 @@
-/target/
+# Maven build output
+target/
+
+# Java compiled files
+*.class
+
+# Log files
+*.log
+
+# NetBeans private settings
+nbproject/private/
+
+# Windows system file
+Thumbs.db
